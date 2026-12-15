@@ -1,5 +1,18 @@
 ## Release Notes
 
+### 0.13.1
+
+This patch release:
+
+* Limits the size of decompressed JWT payloads to help mitigate potential Denial of Service attacks
+  ([CVE-2026-142242](https://www.cve.org/CVERecord?id=CVE-2026-142242)). A small, highly compressed payload could
+  previously expand to hundreds of megabytes, for example in a JWE created with only the recipient's public key.
+  By default, a payload may now decompress to the larger of 250 KiB (256,000 bytes) or 10 times its compressed size;
+  a payload that decompresses to more bytes is rejected with a `CompressionException`. The new
+  `JwtParserBuilder#maxDecompressedSize(long)` method may be used to configure a different limit, or to disable the
+  limit with a value of `0`. See the [Decompression Limit](https://github.com/jwtk/jjwt#compression-limit)
+  documentation for more information.
+
 ### 0.13.0
 
 This is the last minor JJWT release branch that will support Java 7. Any necessary emergency bug fixes will be fixed in subsequent `0.13.x` patch releases, but all new development, including Java 8 compatible changes, will be in the next minor (`0.14.0`) release.
